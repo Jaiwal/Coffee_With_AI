@@ -1,16 +1,18 @@
 from datetime import datetime 
 from urllib.parse import quote
-from urllib.request import urlopen
-
+import requests
+from Utilities.utilities import log
+import json
 
 def get_current_time():
     return datetime.now();
 
 
 def get_weather(city: str) -> str:
-    url = f"https://wttr.in/{quote(city.strip())}?format=3"
-    with urlopen(url, timeout=10) as response:
-        return response.read().decode("utf-8").strip()
+    url = f"https://wttr.in/{city}?format=3"
+    response = requests.get(url, timeout=10)
+    response.raise_for_status()
+    return response.text.strip()
 
 
 def get_city() -> str:
@@ -57,3 +59,16 @@ FUCNTION_NAME_TO_FUNCTION_MAP={
     "get_weather":get_weather,
     "get_city":get_city
 }
+
+def run_tool(tool_call):
+    func_name=tool_call.function.name
+    try:
+        func_args=json.loads(tool_call.function.arguments or "{}")
+        log(f"Calling 🔧{func_name} with args: {func_args}")
+        fn=FUCNTION_NAME_TO_FUNCTION_MAP[func_name]
+        result=fn(**func_args)
+    except Exception as e:
+        result=f"Error when running {func_name}:{e}"
+
+    log(f" 👉🏻{func_name}: {result}")
+    return result

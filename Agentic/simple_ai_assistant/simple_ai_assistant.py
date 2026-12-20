@@ -1,8 +1,9 @@
 from openai import OpenAI
 from dotenv import load_dotenv
 import os
-from tools import TOOLS,FUCNTION_NAME_TO_FUNCTION_MAP
-import json
+from tools import TOOLS, run_tool
+from Utilities.utilities import log
+
 
 load_dotenv()
 
@@ -16,7 +17,7 @@ MAX_STEPS=5 #safety limit for one user question
 messages.append(
     {
         "role":"system",
-        "content":"You're a coding expert. Reply in at most 20 words. For weather requests about the user's city, call get_city, then call get_weather with that city, and answer using the weather result."
+        "content":"You're a coding expert. Reply in at most 20 words."
     }
 )
 
@@ -43,23 +44,15 @@ while True:
         if not msg.tool_calls:
             break
 
+        log(f"Step {step+1}: model requested {len(msg.tool_calls)} tool calls")
         messages.append(msg)
 
-        for tool_calll in msg.tool_calls:
-            func_name=tool_calll.function.name
-            func_args={}
-
-            try:
-                func_args=json.loads(tool_calll.function.arguments or "{}")
-                fn=FUCNTION_NAME_TO_FUNCTION_MAP[func_name]
-                result=fn(**func_args)
-            except Exception as e:
-                result=f"Error when running {func_name}:{e}"
-
+        for tool_call in msg.tool_calls:
+            result=run_tool(tool_call)
             messages.append(
                 {
                     "role":"tool",
-                    "tool_call_id":tool_calll.id,
+                    "tool_call_id":tool_call.id,
                     "content":str(result)
                 }
             )
@@ -78,4 +71,4 @@ while True:
     })
 
 
-    print("MohanJU: " +msg.content)
+    print("MohanJU: " +(msg.content or ""))
