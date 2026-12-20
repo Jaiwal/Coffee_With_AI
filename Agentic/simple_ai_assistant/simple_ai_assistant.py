@@ -12,10 +12,11 @@ client=OpenAI(
 )
 
 messages=[]
+MAX_STEPS=5 #safety limit for one user question
 messages.append(
     {
         "role":"system",
-        "content":"you're coding expert, reply in at most 20 words"
+        "content":"You're a coding expert. Reply in at most 20 words. For weather requests about the user's city, call get_city, then call get_weather with that city, and answer using the weather result."
     }
 )
 
@@ -32,7 +33,7 @@ while True:
         }       
     )
     #chain tool calling
-    while True:
+    for step in range(MAX_STEPS):
         response=client.chat.completions.create(
                 model=os.getenv("MODEL"),
                 messages=messages,
@@ -46,10 +47,14 @@ while True:
 
         for tool_calll in msg.tool_calls:
             func_name=tool_calll.function.name
-            func_args=json.loads(tool_calll.function.arguments or "{}")
+            func_args={}
 
-            fn=FUCNTION_NAME_TO_FUNCTION_MAP[func_name]
-            result=fn(**func_args)
+            try:
+                func_args=json.loads(tool_calll.function.arguments or "{}")
+                fn=FUCNTION_NAME_TO_FUNCTION_MAP[func_name]
+                result=fn(**func_args)
+            except Exception as e:
+                result=f"Error when running {func_name}:{e}"
 
             messages.append(
                 {
@@ -58,7 +63,14 @@ while True:
                     "content":str(result)
                 }
             )
-
+    else:
+        #we ran out of steps, model never gave the ans
+        fallback="Sorry, I could not finsih this within the allowed limit"
+        messages.append({
+            "role":"assistant",
+            "content":fallback})
+        print("MohanJu"+fallback)
+        continue
 
     messages.append({
         "role":"assistant",
