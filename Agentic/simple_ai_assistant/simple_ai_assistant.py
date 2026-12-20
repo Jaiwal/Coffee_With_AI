@@ -17,7 +17,11 @@ MAX_STEPS=5 #safety limit for one user question
 messages.append(
     {
         "role":"system",
-        "content":"You're a coding expert. Reply in at most 20 words."
+        "content": (
+    "You are a helpful assistant. Use tools only when the user asks for "
+    "the current time or current weather. Never use a tool ANYTHING else."
+    "Answer within 50 words always."
+)
     }
 )
 
