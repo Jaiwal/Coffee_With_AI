@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 from openai import OpenAI
 from dotenv import load_dotenv
 import os
@@ -25,6 +27,72 @@ messages.append(
     }
 )
 
+def stream_chat(history):
+    "returns the full response and any tool calls made by the model"
+    stream=client.chat.completions.create(
+        model=os.getenv("MODEL"),
+        messages=history,
+        tools=TOOLS,
+        stream=True
+    )   
+
+    full_response=""
+    calls={} #indexed by tool_call.index
+    label_printed=False
+    try:
+        for chunk in stream:
+            if not chunk.choices:
+                continue
+            delta=chunk.choices[0].delta
+
+            #content steaming
+            if delta.content:
+                if not label_printed:
+                    print("MohanJU: ",end="",flush=True)
+                    label_printed=True
+                full_response+=delta.content
+                print(delta.content, end="", flush=True)
+
+            #tool call streaming
+            for tc in (delta.tool_calls or []):
+                obj=calls.setdefault(tc.index, SimpleNamespace(id=None,function=SimpleNamespace(name="", arguments="")))
+
+                if tc.id:
+                    obj.id=tc.id
+                if tc.function and tc.function.name:
+                    obj.function.name+=tc.function.name
+                if tc.function and tc.function.arguments:
+                    obj.function.arguments+=tc.function.arguments
+    except KeyboardInterrupt as e:
+        log(f"Stopped by You kishoriJu: {e}")
+        call_list={}
+
+
+    if label_printed:
+        print() #newline after the response is done
+
+    call_list=[]
+    for key in sorted(calls.keys()):
+        call_list.append(calls[key])
+
+    return full_response,call_list
+
+
+def build_tool_calls_payload(tool_calls):
+    "converts our collected tool calls into dict format that the API expects inside assistant messages"
+    payload=[]
+    for tool_call in tool_calls:
+        payload.append({
+            "id":tool_call.id,
+            "function":{
+                "name":tool_call.function.name,
+                "arguments":tool_call.function.arguments
+            }
+        })
+    return payload
+
+
+#chat loop starts here
 while True:
     user_input=input("\nKishoriJu: ")
 
@@ -39,19 +107,20 @@ while True:
     )
     #chain tool calling
     for step in range(MAX_STEPS):
-        response=client.chat.completions.create(
-                model=os.getenv("MODEL"),
-                messages=messages,
-                tools=TOOLS       
-            )        
-        msg=response.choices[0].message
-        if not msg.tool_calls:
+        full_response,tool_calls=stream_chat(messages)
+             
+        
+        if not tool_calls:
             break
 
-        log(f"Step {step+1}: model requested {len(msg.tool_calls)} tool calls")
-        messages.append(msg)
+        log(f"Step {step+1}: model requested {len(tool_calls)} tool calls")
+        messages.append({
+            "role":"assistant",
+            "content":full_response,
+            "tool_calls":build_tool_calls_payload(tool_calls)
+        })
 
-        for tool_call in msg.tool_calls:
+        for tool_call in tool_calls:
             result=run_tool(tool_call)
             messages.append(
                 {
@@ -66,13 +135,10 @@ while True:
         messages.append({
             "role":"assistant",
             "content":fallback})
-        print("MohanJu"+fallback)
+        print("MohanJu: " + fallback)
         continue
 
-    messages.append({
-        "role":"assistant",
-        "content":msg.content
-    })
+   
 
 
-    print("MohanJU: " +(msg.content or ""))
+    
