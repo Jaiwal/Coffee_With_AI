@@ -4,6 +4,8 @@ import requests
 from Utilities.utilities import log
 import json
 
+from rag import search
+
 def get_current_time():
     return datetime.now();
 
@@ -18,6 +20,24 @@ def get_weather(city: str) -> str:
 def get_city() -> str:
     return "Delhi"
 
+def search_knowledge_base(query):
+    result=search(query, top_k=2)
+    log(f"knowledge base search for {query}")
+
+    for r in result:
+        log(f"{r['source']} -#{r['chunk_id']}-{r['score']:.2f}")
+
+    blocks=[]
+    for r in result:
+        sourcefilename=r["source"]
+        chunk_id=r["chunk_id"]
+        chunktext=r["text"]
+
+        header=f"[{sourcefilename} -#{chunk_id}]"
+        block=f"{header}\n{chunktext}"
+        blocks.append(block)
+
+    return "\n\n".join(blocks)
 
 TOOLS=[
     {
@@ -50,6 +70,19 @@ TOOLS=[
             "description":"returns the default city, Delhi",
             "parameters":{"type":"object","properties":{}}
         }
+    },
+    {
+        "type":"function",
+        "function":
+        {
+            "name":"search_knowledge_base",
+            "description":"searches the zorvex technology company knowledge base for relevant information like: leave, medical, HR, maternity, paternity, benefits, policies and returns the most relevant passage with their source",
+            "parameters":{
+                "type":"object",
+                "properties":{"query":{"type":"string","description":"The users questions rewritten as self contained search query"}},
+                "required":["query"]
+            }
+        }
     }
 ]
 
@@ -57,7 +90,8 @@ TOOLS=[
 FUCNTION_NAME_TO_FUNCTION_MAP={
     "get_current_time":get_current_time,
     "get_weather":get_weather,
-    "get_city":get_city
+    "get_city":get_city,
+    "search_knowledge_base":search_knowledge_base
 }
 
 def run_tool(tool_call):
