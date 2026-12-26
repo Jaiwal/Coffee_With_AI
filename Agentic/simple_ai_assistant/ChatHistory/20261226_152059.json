@@ -1,0 +1,56 @@
+{
+  "title": "whats vrindavan laal ju",
+  "messages": [
+    {
+      "role": "user",
+      "content": "whats vrindavan laal ju"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_6od2ymtr",
+          "function": {
+            "name": "search_knowledge_base",
+            "arguments": "{\"query\":\"vrindavan laal ju\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_6od2ymtr",
+      "content": "[hiring_process.txt -#2]\nHiring Process - Referral Bonus\nEmployees who refer a candidate that joins get a referral bonus of 25,000 rupees, paid after the new joiner completes 90 days.\n\n[medical_policy.txt -#0]\nMedical Policy - Health Insurance\nEvery employee and their family is covered under a family floater health insurance of 5 lakh rupees. Parents can be added at an extra cost."
+    },
+    {
+      "role": "MohanJu",
+      "content": "I could not find this in the knowledge base."
+    },
+    {
+      "role": "user",
+      "content": "i love vrindavan"
+    },
+    {
+      "role": "MohanJu",
+      "content": "Vrindavan is a sacred city in India, renowned for its spiritual significance as the birthplace of Lord Krishna in Hindu mythology. It's home to numerous temples and historical sites, making it a popular destination for pilgrims and travelers. I'm glad you love it! 😊"
+    },
+    {
+      "role": "user",
+      "content": "do you love it?"
+    },
+    {
+      "role": "MohanJu",
+      "content": "I don't have feelings or emotions, so I don't \"love\" anything—this is a feature of my design as an AI. 😊"
+    },
+    {
+      "role": "user",
+      "content": "i wanna go there"
+    },
+    {
+      "role": "MohanJu",
+      "content": "VRindavan is a town in Uttar Pradesh, India, known for its religious significance near Varanasi. As an AI, I don't have personal feelings, but it's a popular destination for cultural and spiritual visits. Zorvex Technologies is based in Delhi, so you might consider travel options from there if planning a trip. (68 words)"
+    }
+  ],
+  "updated": "2026-12-26 15:23:12"
+}

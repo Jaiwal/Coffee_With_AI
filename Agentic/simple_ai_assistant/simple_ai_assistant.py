@@ -3,9 +3,9 @@ from types import SimpleNamespace
 from openai import OpenAI
 from dotenv import load_dotenv
 import os
+from memory import list_chats, load_chat, save_chat
 from tools import TOOLS, run_tool
 from Utilities.utilities import log
-
 
 load_dotenv()
 
@@ -16,8 +16,7 @@ client=OpenAI(
 
 messages=[]
 MAX_STEPS=5 #safety limit for one user question
-messages.append(
-    {
+SYSTEM_MESSAGE={
         "role":"system",
         "content": (
         "You are a helpful, humble assistant for Zorvex Technologies employees. "
@@ -31,7 +30,9 @@ messages.append(
         "Keep answers under 100 words."
 )
     }
-)
+
+messages.append(SYSTEM_MESSAGE)
+chat_file_path=None
 
 def stream_chat(history):
     "returns the full response and any tool calls made by the model"
@@ -97,16 +98,82 @@ def build_tool_calls_payload(tool_calls):
         })
     return payload
 
+def show_chats(chats):
+    chat_number=1
+    for chat in chats:
+        title=chat["title"]
+        count=chat["count"]
+        updated=chat["updated"]
+
+        print(f"{chat_number}.{title}- {count} messages (last updated on :{updated})")
+        chat_number+=1
+
 #Before starting the chat, offer the user t resume last chat
+existing_chats=list_chats()
 
+if existing_chats:
+    last_chat=existing_chats[0]
+    answer = input(f"Continue your last chat \"{last_chat['title']}\"? (y/n): ")
 
+    if answer=="y":
+        data=load_chat(last_chat["path"])
+        messages=[SYSTEM_MESSAGE]+data["messages"]
+        chat_file_path=last_chat["path"]
+        print(f"Resumed: {last_chat['title']} ({len(data['messages'])} messages)")
 
+    
 #chat loop starts here
 while True:
     user_input=input("\nKishoriJu: ")
 
     if user_input.lower() in ["exit","bye","tata"]:
         break
+
+    #user can now give commands and not just plain text input
+    
+    command=user_input.strip().lower()
+    if command=="/new":
+        messages=[SYSTEM_MESSAGE]
+        chat_file_path=None
+        print("Starting new chat, old one is still saved")
+        continue
+    if command=="/chats":
+        chats=list_chats()
+        if chats:
+            show_chats(chats)
+        else:
+            print("No saved chats found")       
+        continue
+    if command=="/resume":
+        chats=list_chats()
+        if not chats:
+            print("No chats to resume")
+            continue
+        show_chats(chats)
+        choice=input("Chat number to resume (Press enter to cancel)")
+
+        choice.strip()
+        if not choice:
+            continue
+
+        if not choice.isdigit() or not (1<=int(choice)<=len(chats)):
+            print("Invalid choice")
+            continue
+
+        picked_chat=chats[int(choice)-1]
+        data=load_chat(picked_chat["path"])
+        
+        if data is None:
+            print("Chat you've chosen isnt loaded")
+            continue
+
+        messages=[SYSTEM_MESSAGE]+data["messages"]
+
+        chat_file_path=picked_chat["path"]
+        print(f"Resume: {picked_chat['title']} ({len(data['messages'])} messages)")
+        continue
+
+
 
     messages.append(
         {
@@ -145,9 +212,14 @@ while True:
             "role":"assistant",
             "content":fallback})
         print("MohanJu: " + fallback)
+        chat_file_path=save_chat(chat_file_path,messages[1:])
         continue
 
-   
+    messages.append({
+        "role":"MohanJu",
+        "content":full_response
+    })
+    chat_file_path=save_chat(chat_file_path,messages[1:])
 
 
     

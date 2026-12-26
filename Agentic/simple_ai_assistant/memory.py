@@ -1,5 +1,5 @@
 import os
-import datetime
+from datetime import datetime
 from openai import OpenAI
 from dotenv import load_dotenv 
 import json 

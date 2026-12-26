@@ -1,0 +1,56 @@
+{
+  "title": "who is yogi",
+  "messages": [
+    {
+      "role": "user",
+      "content": "who is yogi"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_od9ocw8g",
+          "function": {
+            "name": "search_knowledge_base",
+            "arguments": "{\"query\":\"who is yogi\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_od9ocw8g",
+      "content": "[hiring_process.txt -#2]\nHiring Process - Referral Bonus\nEmployees who refer a candidate that joins get a referral bonus of 25,000 rupees, paid after the new joiner completes 90 days.\n\n[medical_policy.txt -#0]\nMedical Policy - Health Insurance\nEvery employee and their family is covered under a family floater health insurance of 5 lakh rupees. Parents can be added at an extra cost."
+    },
+    {
+      "role": "MohanJu",
+      "content": "I could not find this in the knowledge base."
+    },
+    {
+      "role": "user",
+      "content": "because its not in knowledge base answer from your general knowledge"
+    },
+    {
+      "role": "MohanJu",
+      "content": "Yogi Berra (1920–2012) was a legendary baseball player and manager for the New York Yankees, famous for his unique catchphrases like \"It ain't over till it's over.\" He also starred in the TV show *Yogi Bear*, a fictional bear character. (General knowledge)"
+    },
+    {
+      "role": "user",
+      "content": "good"
+    },
+    {
+      "role": "MohanJu",
+      "content": "Yogi is a common Indian name and can refer to figures like Yogi Adityanath (former Chief Minister of Uttarakhand) or the cartoon character Yogi Bear. Without additional context, it's difficult to specify a single individual. (General knowledge)"
+    },
+    {
+      "role": "user",
+      "content": "explain aws  "
+    },
+    {
+      "role": "MohanJu",
+      "content": "Amazon Web Services (AWS) is a cloud computing platform providing infrastructure, storage, databases, and machine learning services. It allows businesses to deploy applications, scale resources, and manage data without maintaining physical servers. AWS offers IaaS (infrastructure), PaaS (platform), and SaaS (software) models, making it a leading choice for scalable, flexible digital solutions. (General knowledge)"
+    }
+  ],
+  "updated": "2026-12-26 15:27:22"
+}
