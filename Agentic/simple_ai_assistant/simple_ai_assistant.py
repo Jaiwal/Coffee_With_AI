@@ -97,6 +97,9 @@ def build_tool_calls_payload(tool_calls):
         })
     return payload
 
+#Before starting the chat, offer the user t resume last chat
+
+
 
 #chat loop starts here
 while True:
