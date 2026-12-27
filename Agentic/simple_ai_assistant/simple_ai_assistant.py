@@ -1,11 +1,13 @@
+import atexit
 from types import SimpleNamespace
 
 from openai import OpenAI
 from dotenv import load_dotenv
 import os
 from memory import list_chats, load_chat, save_chat
-from tools import TOOLS, run_tool
+from tools import TOOLS as LOCAL_TOOLS, run_tool as run_local_tool
 from Utilities.utilities import log
+import mcp_client
 
 load_dotenv()
 
@@ -13,6 +15,13 @@ client=OpenAI(
     base_url=os.getenv("BASE_URL"),
     api_key=os.getenv("API_KEY")
 )
+
+mcp_client.start() #connect to mcp server
+atexit.register(mcp_client.stop) #make sure it stops when program ends
+
+
+TOOLS=LOCAL_TOOLS+mcp_client.TOOLS
+
 
 messages=[]
 MAX_STEPS=5 #safety limit for one user question
@@ -97,6 +106,12 @@ def build_tool_calls_payload(tool_calls):
             }
         })
     return payload
+
+#router b/w local or mcp server tool call
+def run_tool(tool_call):
+    if tool_call.function.name in mcp_client.NAMES:
+        return mcp_client.run_tool(tool_call)
+    return run_local_tool(tool_call)
 
 def show_chats(chats):
     chat_number=1

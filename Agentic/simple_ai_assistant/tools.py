@@ -6,19 +6,12 @@ import json
 
 from rag import search
 
-def get_current_time():
-    return datetime.now();
-
-
 def get_weather(city: str) -> str:
     url = f"https://wttr.in/{city}?format=3"
     response = requests.get(url, timeout=10)
     response.raise_for_status()
     return response.text.strip()
 
-
-def get_city() -> str:
-    return "Delhi"
 
 def search_knowledge_base(query):
     result=search(query, top_k=2)
@@ -44,15 +37,6 @@ TOOLS=[
         "type":"function",
         "function":
         {
-            "name":"get_current_time",
-            "description":"returns current time",
-            "parameters":{"type":"object","properties":{}}
-        }
-    },
-    {
-        "type":"function",
-        "function":
-        {
             "name":"get_weather",
             "description":"returns current weather for a city",
             "parameters":{
@@ -60,15 +44,6 @@ TOOLS=[
                 "properties":{"city":{"type":"string","description":"The city to get weather for"}},
                 "required":["city"]
             }
-        }
-    },
-    {
-        "type":"function",
-        "function":
-        {
-            "name":"get_city",
-            "description":"returns the default city, Delhi",
-            "parameters":{"type":"object","properties":{}}
         }
     },
     {
@@ -88,9 +63,7 @@ TOOLS=[
 
 
 FUCNTION_NAME_TO_FUNCTION_MAP={
-    "get_current_time":get_current_time,
     "get_weather":get_weather,
-    "get_city":get_city,
     "search_knowledge_base":search_knowledge_base
 }
 

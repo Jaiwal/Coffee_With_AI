@@ -1,0 +1,102 @@
+{
+  "title": "tell me the time in the city where i live",
+  "messages": [
+    {
+      "role": "user",
+      "content": "tell me the time in the city where i live"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_gb6q1e7w",
+          "function": {
+            "name": "get_user_city",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_gb6q1e7w",
+      "content": "Delhi"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_87rjyv8n",
+          "function": {
+            "name": "get_current_time",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_87rjyv8n",
+      "content": "2026-12-27 20:24:22"
+    },
+    {
+      "role": "MohanJu",
+      "content": "The current time in Delhi is 2026-12-27 20:24:22."
+    },
+    {
+      "role": "user",
+      "content": "whats wether of queenstone"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_et7xlzz1",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\":\"queenstone\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_et7xlzz1",
+      "content": "Queenstone: 🌫️  +7°C"
+    },
+    {
+      "role": "MohanJu",
+      "content": "The current weather in Queenstone is 🌫️ (cloudy) at +7°C."
+    },
+    {
+      "role": "user",
+      "content": "how many sick leaves am i allowed?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_mwak2p33",
+          "function": {
+            "name": "search_knowledge_base",
+            "arguments": "{\"query\":\"sick leave policy\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_mwak2p33",
+      "content": "[leave_policy.txt -#2]\nLeave Policy - Sick Leave\nEmployees get 10 days of paid sick leave per year. A medical certificate is required if sick leave exceeds 2 consecutive days.\n\n[medical_policy.txt -#2]\nMedical Policy - Long Medical Leave\nIf an employee needs more than 10 days of sick leave, they can apply for long medical leave of up to 60 days. A doctor's certificate and HR approval are required."
+    },
+    {
+      "role": "MohanJu",
+      "content": "You are allowed 10 days of paid sick leave per year. A medical certificate is required if sick leave exceeds 2 consecutive days. (leave_policy.txt #2)"
+    }
+  ],
+  "updated": "2026-12-27 20:26:18"
+}
